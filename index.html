@@ -1,0 +1,91 @@
+# myheartqq<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> myheartq</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000; /* Хар дэвсгэр */
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const particleCount = 500; // Ширхэгийн тоо
+
+        // Зүрхний математик функц (Зураг дээрх логик)
+        function getHeartPoint(t) {
+            // x = 16 * sin^3(t)
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            // y = 13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t)
+            let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            return { x: x, y: -y }; // Веб дээр Y тэнхлэг доошоо заадаг тул хасах ашиглана
+        }
+
+        class Particle {
+            constructor() {
+                this.t = Math.random() * Math.PI * 2;
+                this.speed = Math.random() * 0.02 + 0.005;
+                this.size = Math.random() * 2 + 1;
+                this.color = `rgba(255, 0, 50, ${Math.random() * 0.8 + 0.2})`;
+            }
+
+            draw() {
+                let pos = getHeartPoint(this.t);
+                let scale = 15; // Зүрхний хэмжээ
+                let centerX = canvas.width / 2;
+                let centerY = canvas.height / 2;
+
+                // Хөдөлгөөн оруулах (лугшилт)
+                let pulse = Math.sin(Date.now() * 0.005) * 2;
+                
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(centerX + pos.x * (scale + pulse), centerY + pos.y * (scale + pulse), this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                this.t += this.speed;
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            // Ард талыг бага зэрэг бүдгэрүүлж үлдээх (trail effect)
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => p.draw());
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
